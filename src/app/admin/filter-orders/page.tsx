@@ -48,7 +48,7 @@ export default function AdminFilterOrdersPage() {
   // Selected Order for Modal Detail
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderSummary | null>(null);
 
-  // 1. Memuat Daftar Toko khusus Super Admin ATAU Membaca Sesi Store Admin (Asinkron via queueMicrotask)
+  // 1. Memuat Daftar Toko khusus Super Admin ATAU Membaca Sesi Store Admin
   useEffect(() => {
     let isMounted = true;
 
@@ -65,7 +65,6 @@ export default function AdminFilterOrdersPage() {
           console.warn('Gagal memuat daftar toko:', err);
         });
     } else if (user) {
-      // Menggunakan queueMicrotask agar setState tidak dipanggil secara sinkron di dalam effect body
       queueMicrotask(() => {
         if (!isMounted) return;
         const currentUser = user as unknown as { 
@@ -94,8 +93,13 @@ export default function AdminFilterOrdersPage() {
     };
   }, [isSuperAdmin, user]);
 
-  // 2. Fetch Filtered Orders dengan Callback Asinkron
+  // 2. Fetch Filtered Orders dengan Pengaman Race Condition
   const loadFilteredOrders = useCallback(async () => {
+    // 🛡️ FRONTEND GUARD: Cegah Store Admin mengirim 'ALL' sebelum state storeId miliknya siap
+    if (!isSuperAdmin && selectedStoreId === 'ALL') {
+      return;
+    }
+
     try {
       setLoading(true);
       const data = await fetchAdminFilterOrdersApi({
@@ -108,7 +112,6 @@ export default function AdminFilterOrdersPage() {
       const orderList = Array.isArray(data) ? data : [];
       setOrders(orderList);
 
-      // Tangkap nama cabang dari order jika belum terisi
       if (!isSuperAdmin && orderList.length > 0 && orderList[0].store) {
         const st = orderList[0].store as { name?: string; city?: string };
         if (st.name) {
@@ -171,12 +174,10 @@ export default function AdminFilterOrdersPage() {
     }
   };
 
-  // Format Mata Uang Rupiah
   const formatRupiah = (amount: number) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
   };
 
-  // Format Tanggal
   const formatDate = (dateString: string) => {
     if (!dateString) return '-';
     const date = new Date(dateString);
