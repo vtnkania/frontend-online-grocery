@@ -30,7 +30,6 @@ export default function OrdersPage() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
-  // 🚀 POIN 2 DISKUSI LO: Menambahkan tab Dibatalkan di sebelah kanan Selesai
   const [activeTab, setActiveTab] = useState<'Semua' | 'Belum Bayar' | 'Diproses' | 'Dikirim' | 'Selesai' | 'Dibatalkan'>('Semua');
 
   useEffect(() => {

@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import dynamic from 'next/dynamic'; // 🚀 Impor fitur dynamic rendering
+import dynamic from 'next/dynamic';
 import { getUserAddresses, setPrimaryAddress, deleteAddress } from '@/services/address.service';
 import { useAuth } from '@/hooks/useAuth';
 
-// 🚀 FIXED: Ubah impor AddressModal biasa menjadi dynamic dengan mematikan SSR
-const AddressModal = dynamic(() => import('./components/AddressModal'), { ssr: false });
+const AddressModal = dynamic(() => import('@/components/addresses/AddressModal'), { ssr: false });
 
-interface Address {
+export interface Address {
   id: string;
   label: string;
   receiver: string;
@@ -19,6 +18,8 @@ interface Address {
   district: string;
   isPrimary: boolean;
   userId: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 export default function AddressesPage() {
@@ -33,28 +34,27 @@ export default function AddressesPage() {
   };
 
   const handleSetPrimary = async (addressId: string) => {
-    if (!user || !user.id) return;
+    if (!user?.id) return;
     try {
       await setPrimaryAddress(addressId, user.id);
-      refreshPageData(); 
+      refreshPageData();
     } catch {
       alert("Gagal mengubah alamat utama, coba lagi nanti.");
     }
   };
 
   const handleDelete = async (addressId: string, isPrimary: boolean) => {
-    if (!user || !user.id) return;
+    if (!user?.id) return;
     if (isPrimary) {
       alert("Alamat utama tidak boleh dihapus! Atur alamat lain sebagai utama terlebih dahulu.");
       return;
     }
 
-    const konfirmasi = confirm("Apakah kamu yakin ingin menghapus alamat ini?");
-    if (!konfirmasi) return;
+    if (!confirm("Apakah kamu yakin ingin menghapus alamat ini?")) return;
 
     try {
       await deleteAddress(addressId, user.id);
-      refreshPageData(); 
+      refreshPageData();
     } catch {
       alert("Gagal menghapus alamat, coba lagi nanti.");
     }
@@ -67,8 +67,7 @@ export default function AddressesPage() {
 
   useEffect(() => {
     const fetchInitialData = async () => {
-      if (!user || !user.id) return; 
-
+      if (!user?.id) return;
       try {
         const data = await getUserAddresses(user.id);
         const userOnlyAddresses = data.filter((addr: Address) => addr.userId === user.id);
@@ -91,7 +90,7 @@ export default function AddressesPage() {
             <h1 className="text-xl md:text-2xl font-bold text-gray-900">Daftar Alamat</h1>
             <p className="text-xs md:text-sm text-gray-500">Kelola alamat pengiriman belanjaan online kamu</p>
           </div>
-          <button 
+          <button
             onClick={() => setIsModalOpen(true)}
             className="w-full sm:w-auto px-4 py-2.5 bg-green-600 text-white text-sm font-medium rounded-lg hover:bg-green-700 transition active:scale-95 shadow-sm"
           >
@@ -110,8 +109,8 @@ export default function AddressesPage() {
         ) : (
           <div className="grid gap-4">
             {addresses.map((addr) => (
-              <div 
-                key={addr.id} 
+              <div
+                key={addr.id}
                 className={`p-4 md:p-5 bg-white rounded-xl shadow-sm border transition-all ${
                   addr.isPrimary ? 'border-green-500 ring-1 ring-green-500' : 'border-gray-200'
                 }`}
@@ -124,7 +123,7 @@ export default function AddressesPage() {
                     </span>
                   )}
                 </div>
-                
+
                 <p className="text-sm font-medium text-gray-950 mb-0.5">{addr.receiver}</p>
                 <p className="text-xs md:text-sm text-gray-500 mb-2">{addr.phone}</p>
                 <p className="text-xs md:text-sm text-gray-600 leading-relaxed bg-gray-50 p-2.5 rounded-lg border border-gray-100">
@@ -133,21 +132,21 @@ export default function AddressesPage() {
 
                 <div className="flex justify-end gap-4 mt-4 border-t pt-3 border-gray-100 text-xs md:text-sm font-medium">
                   {!addr.isPrimary && (
-                    <button 
+                    <button
                       onClick={() => handleSetPrimary(addr.id)}
                       className="text-green-600 hover:text-green-700 active:underline transition"
                     >
                       Atur Jadi Utama
                     </button>
                   )}
-                  <button 
+                  <button
                     onClick={() => handleEditClick(addr)}
                     className="text-gray-600 hover:text-gray-800 transition active:underline"
                   >
                     Ubah
                   </button>
-                  <button 
-                    onClick={() => handleDelete(addr.id, addr.isPrimary)} 
+                  <button
+                    onClick={() => handleDelete(addr.id, addr.isPrimary)}
                     className="text-red-500 hover:text-red-600 active:underline transition"
                   >
                     Hapus
@@ -159,14 +158,14 @@ export default function AddressesPage() {
         )}
       </div>
 
-      <AddressModal 
-        isOpen={isModalOpen} 
+      <AddressModal
+        isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
           setSelectedAddress(null);
-        }} 
-        onSuccess={refreshPageData} 
-        addressData={selectedAddress} 
+        }}
+        onSuccess={refreshPageData}
+        addressData={selectedAddress}
       />
     </div>
   );
