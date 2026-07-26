@@ -22,6 +22,11 @@ export const loginUser = async (email: string, password: string) => {
   return res.data;
 };
 
+export const loginWithGoogle = async (credential: string) => {
+  const res = await api.post<AuthResponse>("/auth/google", { credential });
+  return res.data;
+};
+
 export const loginWithGitHubCode = async (code: string) => {
   const res = await api.post<AuthResponse>("/auth/github/callback", { code });
   return res.data;

@@ -14,7 +14,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (typeof window !== "undefined" && error.response?.status === 401) {
+    const authAttemptPaths = ["/auth/login", "/auth/google", "/auth/github/callback"];
+    const isAuthAttempt = authAttemptPaths.includes(error.config?.url || "");
+    if (typeof window !== "undefined" && error.response?.status === 401 && !isAuthAttempt) {
       clearStoredToken();
       const path = `${window.location.pathname}${window.location.search}`;
       if (!window.location.pathname.startsWith("/login")) {

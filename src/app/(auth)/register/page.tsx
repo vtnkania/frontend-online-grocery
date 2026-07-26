@@ -8,6 +8,7 @@ import { registerUser } from "@/services/auth.service";
 import { emailOnlySchema } from "@/validations/auth.schema";
 import { getErrorMessage } from "@/lib/error-message";
 import { startGitHubLogin } from "@/lib/github-oauth";
+import GoogleAuthButton from "@/components/auth/GoogleAuthButton";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -67,7 +68,8 @@ export default function RegisterPage() {
           <button className="mt-8 flex h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 font-bold text-white shadow-lg shadow-emerald-100 hover:bg-emerald-800" disabled={loading}>
             {loading ? "Sending..." : "Sign Up & Verify"} <ArrowRight className="size-5" />
           </button>
-          {/* <div className="my-8 flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" /> Or continue with <span className="h-px flex-1 bg-slate-200" /></div> */}
+          <div className="my-8 flex items-center gap-4 text-xs font-bold uppercase tracking-widest text-slate-400"><span className="h-px flex-1 bg-slate-200" /> Or continue with <span className="h-px flex-1 bg-slate-200" /></div>
+          <GoogleAuthButton redirectTo="/" text="signup_with" />
           {/* <SocialButton /> */}
           <p className="mt-8 text-center text-xs text-slate-500">By signing up, you agree to our <b>Terms of Service</b> and <b>Privacy Policy</b>.</p>
         </form>
