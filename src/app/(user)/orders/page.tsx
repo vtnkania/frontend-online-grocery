@@ -38,7 +38,11 @@ export default function OrdersPage() {
     const fetchOrdersHistory = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`http://localhost:8000/api/v1/orders?userId=${user.id}`);
+
+        // Ambil URL dasar dari env, dengan fallback ke localhost jika env belum di-set
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+        
+        const res = await fetch(`${baseUrl}/orders?userId=${user.id}`);
         const result = await res.json();
         if (res.ok) {
           setOrders(result.data || []);
@@ -52,7 +56,6 @@ export default function OrdersPage() {
 
     fetchOrdersHistory();
   }, [user]);
-
   const getStatusLabel = (status: Order['status']) => {
     const labels = {
       WAITING_PAYMENT: { text: 'Menunggu Pembayaran', color: 'text-amber-600 bg-amber-50 border-amber-200 font-bold' },
