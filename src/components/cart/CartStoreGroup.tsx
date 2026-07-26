@@ -10,7 +10,7 @@ interface CartStoreGroupProps {
   checkedItemIds: string[];
   onToggleStoreAll: (storeId: string, storeItems: CartItem[]) => void;
   onToggleCheck: (item: CartItem) => void;
-  onQtyChange: (id: string, currentQty: number, delta: number, maxStock: number) => void;
+  onQtyChange: (id: string, targetQty: number, maxStock: number) => void;
 }
 
 export default function CartStoreGroup({
@@ -32,7 +32,7 @@ export default function CartStoreGroup({
           <button
             type="button"
             onClick={() => onToggleStoreAll(storeId, items)}
-            className="text-gray-400 hover:text-green-600 transition"
+            className="text-gray-400 hover:text-green-600 transition cursor-pointer"
           >
             {isStoreChecked ? (
               <CheckSquare className="size-4 text-green-600" />

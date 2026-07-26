@@ -30,7 +30,6 @@ export function useCheckout() {
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [selectedCourier, setSelectedCourier] = useState<ShippingRate | null>(null);
 
-  // 1. Fetch Cart Data & Init Midtrans SDK
   useEffect(() => {
     loadMidtransScript();
 
@@ -58,7 +57,6 @@ export function useCheckout() {
       .finally(() => setLoadingCart(false));
   }, []);
 
-  // 2. Fetch User Address
   useEffect(() => {
     if (!user?.id) return;
     getUserAddresses(user.id).then((data) => {
@@ -68,7 +66,6 @@ export function useCheckout() {
     });
   }, [user]);
 
-  // 3. Fetch Shipping Rates
   const activeStoreId = cartItems[0]?.store?.id;
   useEffect(() => {
     let isMounted = true;

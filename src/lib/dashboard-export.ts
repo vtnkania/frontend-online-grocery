@@ -13,7 +13,6 @@ export async function exportDashboardToExcel(data: AdminDashboardData, exportedA
   writeFileXLSX(workbook, `freshmart-dashboard-${formatDateForFilename(exportedAt)}.xlsx`, { compression: true });
 }
 
-/** Builds the workbook separately so its sheet structure and cell types can be verified without triggering a download. */
 export function createDashboardWorkbook(data: AdminDashboardData, exportedAt: Date, utils: XLSX$Utils): WorkBook {
   const workbook = utils.book_new();
 

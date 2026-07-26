@@ -106,7 +106,6 @@ export function useCatalogLocation() {
     state.hydrateStore();
   }, []);
 
-  // 1. Fetch koordinat GPS dari Browser / Fallback Default Store
   useEffect(() => {
     if (state.source === "manual" || !state.isAutoLocation) return;
 

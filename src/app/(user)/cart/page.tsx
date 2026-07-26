@@ -35,7 +35,6 @@ export default function CartPage() {
           setCheckedItemIds([]);
         }
       } catch {
-        // Handled silently
       } finally {
         setLoading(false);
       }
@@ -78,16 +77,15 @@ export default function CartPage() {
     }
   };
 
+  // 💡 Menerima `targetQty` secara langsung dari tombol +/- atau input ketikan
   const handleQtyChange = async (
     id: string,
-    currentQty: number,
-    delta: number,
+    targetQty: number,
     maxStock: number
   ) => {
-    const targetQty = currentQty + delta;
     const limitStock = maxStock !== undefined ? maxStock : 99;
 
-    if (delta > 0 && targetQty > limitStock) {
+    if (targetQty > limitStock) {
       alert(
         `Waduh, tidak bisa menambah barang. Stok di gudang toko hanya sisa ${limitStock} item.`
       );

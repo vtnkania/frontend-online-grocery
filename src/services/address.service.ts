@@ -1,11 +1,8 @@
 const NEXT_PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 
-// 1. Ambil Semua Alamat (Ditambahkan parameter userId agar dinamis)
 export const getUserAddresses = async (userId: string) => {
   try {
     const token = localStorage.getItem('token'); 
-    
-    // 💡 Mengirim userId lewat query string agar dibaca oleh backend controller
     const response = await fetch(`${NEXT_PUBLIC_API_URL}/addresses?userId=${userId}`, {
       method: 'GET',
       headers: {
@@ -13,9 +10,7 @@ export const getUserAddresses = async (userId: string) => {
         'Authorization': `Bearer ${token}`
       },
     });
-    
     if (!response.ok) throw new Error('Failed to fetch addresses');
-    
     const result = await response.json();
     return result.data;
   } catch (error) {
@@ -24,14 +19,13 @@ export const getUserAddresses = async (userId: string) => {
   }
 };
 
-// 2. Tambah Alamat Baru
 export const createAddress = async (data: {
   addressName: string;
   receiverName: string;
   phoneNumber: string;
   addressDetails: string;
   isPrimary: boolean;
-  userId: string; // 👈 Wajib dikirim dari form modal frontend kamu
+  userId: string;
   latitude: number;
   longitude: number;
 }) => {
@@ -43,11 +37,9 @@ export const createAddress = async (data: {
       },
       body: JSON.stringify(data),
     });
-
     if (!response.ok) {
       throw new Error("Gagal menambahkan alamat baru");
     }
-
     return await response.json();
   } catch (error) {
     console.error("Error createAddress service:", error);
@@ -55,7 +47,6 @@ export const createAddress = async (data: {
   }
 };
 
-// 3. Atur Alamat Utama (Ditambahkan userId di body request)
 export const setPrimaryAddress = async (addressId: string, userId: string) => {
   try {
     const token = localStorage.getItem('token');
@@ -65,13 +56,11 @@ export const setPrimaryAddress = async (addressId: string, userId: string) => {
         "Content-Type": "application/json",
         "Authorization": `Bearer ${token}`
       },
-      body: JSON.stringify({ isPrimary: true, userId }), // 💡 Kirim userId agar backend mengizinkan update
+      body: JSON.stringify({ isPrimary: true, userId }),
     });
-
     if (!response.ok) {
       throw new Error("Gagal mengubah alamat utama");
     }
-
     return await response.json();
   } catch (error) {
     console.error("Error setPrimaryAddress service:", error);
@@ -79,14 +68,13 @@ export const setPrimaryAddress = async (addressId: string, userId: string) => {
   }
 };
 
-// 4. Perbarui Detail Alamat (Ditambahkan userId di dalam tipe data & payload)
 export const updateAddressDetails = async (addressId: string, data: {
   addressName: string;
   receiverName: string;
   phoneNumber: string;
   addressDetails: string;
   isPrimary: boolean;
-  userId: string; // 👈 Tambahkan ini agar controller backend tidak melempar eror 400
+  userId: string;
 }) => {
   try {
     const token = localStorage.getItem('token');
@@ -98,11 +86,9 @@ export const updateAddressDetails = async (addressId: string, data: {
       },
       body: JSON.stringify(data),
     });
-
     if (!response.ok) {
       throw new Error("Gagal memperbarui alamat");
     }
-
     return await response.json();
   } catch (error) {
     console.error("Error updateAddressDetails service:", error);
@@ -110,7 +96,6 @@ export const updateAddressDetails = async (addressId: string, data: {
   }
 };
 
-// 5. Hapus Alamat (Ditambahkan query string ?userId= agar sesuai aturan delete controller)
 export const deleteAddress = async (addressId: string, userId: string) => {
   try {
     const token = localStorage.getItem('token');
@@ -166,10 +151,8 @@ export const forwardGeocodeLocations = async (
 ): Promise<ForwardGeocodingResult[]> => {
   const apiKey = process.env.NEXT_PUBLIC_OPENCAGE_API_KEY;
   if (!apiKey) throw new Error("API Key OpenCage tidak ditemukan di .env");
-
   const normalizedQuery = query.trim();
   if (normalizedQuery.length < 2) return [];
-
   const params = new URLSearchParams({
     q: normalizedQuery,
     key: apiKey,
@@ -197,7 +180,6 @@ export const forwardGeocodeLocations = async (
   });
 };
 
-// 6. Terjemahkan Koordinat via OpenCage API (Ramping & Terisolasi)
 export const reverseGeocodeLocation = async (
   lat: number,
   lng: number,
@@ -211,18 +193,15 @@ export const reverseGeocodeLocation = async (
     { signal },
   );
   if (!res.ok) throw new Error("Gagal menghubungi server OpenCage");
-
   const data = await res.json();
   const result = data.results?.[0];
   if (!result) return null;
-
   return {
     formatted: String(result.formatted || ""),
     components: result.components || {},
   };
 };
 
-// Dipertahankan agar AddressModal dan pemanggil lama tetap kompatibel.
 export const getReverseGeocoding = async (lat: number, lng: number) => {
   const result = await reverseGeocodeLocation(lat, lng);
   return result?.components || null;

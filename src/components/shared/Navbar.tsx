@@ -32,7 +32,6 @@ export default function Navbar() {
       .catch(() => setAllStores([]));
   }, []);
 
-  // Hanya mengisi fallback toko teratas jika state benar-benar kosong dan tidak loading
   useEffect(() => {
     if (!location.loading && !location.store && allStores.length > 0 && !location.isAutoLocation) {
       location.setManualStore(allStores[0]);

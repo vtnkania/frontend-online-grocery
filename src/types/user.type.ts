@@ -1,3 +1,14 @@
+export type StoreAdminRelation = {
+  id: string;
+  storeId: string;
+  store: {
+    id: string;
+    name: string;
+    address?: string;
+    type?: string;
+  };
+};
+
 export type FreshMartUser = {
   id: string;
   name: string | null;
@@ -7,4 +18,5 @@ export type FreshMartUser = {
   isVerified: boolean;
   emailVerifiedAt: string | null;
   profileImageUrl: string | null;
+  storeAdmins?: StoreAdminRelation[];
 };

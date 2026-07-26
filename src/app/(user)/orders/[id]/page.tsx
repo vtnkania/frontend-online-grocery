@@ -1,11 +1,57 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, Calendar, MapPin, ShoppingBag, CreditCard, Wallet, Ban, CheckCircle, ExternalLink } from 'lucide-react';
+import { ChevronLeft, Calendar, MapPin, ShoppingBag, CreditCard, Wallet, Ban, CheckCircle, ExternalLink, Clock } from 'lucide-react';
 import { useOrderDetail, getStatusLabel } from '@/hooks/useOrderDetail';
 import { OrderRouteSection } from '@/components/orders/OrderRouteSection';
+import { cancelOrderApi } from '@/services/order.service';
 import type { OrderItem } from '@/types/order.type';
+
+// ⏱️ Komponen Timer Hitung Mundur 5 Menit (Aman dari Infinite Loop)
+function PaymentCountdown({ createdAt, onExpire }: { createdAt: string; onExpire: () => void }) {
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  const [hasExpired, setHasExpired] = useState(false);
+
+  useEffect(() => {
+    const expireTime = new Date(createdAt).getTime() + 5 * 60 * 1000;
+
+    const updateTimer = () => {
+      const now = new Date().getTime();
+      const diff = Math.max(0, Math.floor((expireTime - now) / 1000));
+      setTimeLeft(diff);
+
+      // 🚀 Guard 'hasExpired' memastikan onExpire HANYA dipanggil 1 kali
+      if (diff === 0 && !hasExpired) {
+        setHasExpired(true);
+        onExpire();
+      }
+    };
+
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
+    return () => clearInterval(interval);
+  }, [createdAt, onExpire, hasExpired]);
+
+  if (timeLeft === null) return null;
+
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
+  return (
+    <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-center font-bold text-xs space-y-1">
+      <p className="flex items-center justify-center gap-1.5 text-amber-900">
+        <Clock className="size-4 text-amber-600 animate-spin" /> Selesaikan Pembayaran Dalam Waktu:
+      </p>
+      <p className="text-xl font-black font-mono tracking-widest text-amber-600">
+        0{minutes}:{seconds < 10 ? `0${seconds}` : seconds}
+      </p>
+      <p className="text-[10px] text-amber-700 font-normal">
+        Stok barang direservasi selama 5 menit. Jika lewat, pesanan otomatis dibatalkan.
+      </p>
+    </div>
+  );
+}
 
 export default function OrderDetailPage() {
   const {
@@ -98,6 +144,20 @@ export default function OrderDetailPage() {
           {/* Action Buttons */}
           {order.status === 'WAITING_PAYMENT' && (
             <div className="pt-2 space-y-3">
+              {/* 🚀 HITUNG MUNDUR 5 MENIT */}
+              <PaymentCountdown 
+                createdAt={order.createdAt} 
+                onExpire={async () => {
+                  try {
+                    await cancelOrderApi(order.id);
+                  } catch (e) {
+                    console.error(e);
+                  } finally {
+                    window.location.href = `/orders/${order.id}`;
+                  }
+                }} 
+              />
+
               <button
                 onClick={handleResumePayment}
                 disabled={paying || actionLoading}
@@ -105,6 +165,7 @@ export default function OrderDetailPage() {
               >
                 <Wallet className="size-4" /> {paying ? 'Membuka Snap Invoice...' : 'Lanjutkan Pembayaran via Midtrans'}
               </button>
+              
               <button
                 onClick={handleCancelOrder}
                 disabled={paying || actionLoading}
